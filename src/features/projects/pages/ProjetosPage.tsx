@@ -24,6 +24,7 @@ export const ProjetosPage: React.FC = () => {
     draggedId,
     pendingStatusChange,
     statusComment,
+    addToCalendar,
     statusStartDate,
     statusDurationDays,
     updatingStatus,
@@ -34,6 +35,7 @@ export const ProjetosPage: React.FC = () => {
     setStatusFilter,
     setUserFilter,
     setStatusComment,
+    setAddToCalendar,
     setStatusStartDate,
     setStatusDurationDays,
     setDraggedId,
@@ -144,10 +146,12 @@ export const ProjetosPage: React.FC = () => {
         <StatusChangeDialog
           pendingStatusChange={pendingStatusChange}
           statusComment={statusComment}
+          addToCalendar={addToCalendar}
           statusStartDate={statusStartDate}
           statusDurationDays={statusDurationDays}
           updatingStatus={updatingStatus}
           onCommentChange={setStatusComment}
+          onAddToCalendarChange={setAddToCalendar}
           onStartDateChange={setStatusStartDate}
           onDurationDaysChange={setStatusDurationDays}
           onConfirm={() => void confirmStatusChange()}

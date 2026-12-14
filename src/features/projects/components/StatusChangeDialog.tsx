@@ -11,10 +11,12 @@ type PendingStatusChange = {
 type Props = {
   pendingStatusChange: PendingStatusChange;
   statusComment: string;
+  addToCalendar: boolean;
   statusStartDate: string;
   statusDurationDays: number;
   updatingStatus: boolean;
   onCommentChange: (value: string) => void;
+  onAddToCalendarChange: (value: boolean) => void;
   onStartDateChange: (value: string) => void;
   onDurationDaysChange: (value: number) => void;
   onConfirm: () => void;
@@ -24,10 +26,12 @@ type Props = {
 export const StatusChangeDialog: React.FC<Props> = ({
   pendingStatusChange,
   statusComment,
+  addToCalendar,
   statusStartDate,
   statusDurationDays,
   updatingStatus,
   onCommentChange,
+  onAddToCalendarChange,
   onStartDateChange,
   onDurationDaysChange,
   onConfirm,
@@ -35,7 +39,8 @@ export const StatusChangeDialog: React.FC<Props> = ({
 }) => {
   const cancellation = pendingStatusChange.nextStatus === 'projeto_cancelado';
   const reasonMissing = cancellation && !statusComment.trim();
-  const needsDeadline = !isTerminalAgendaStatus(pendingStatusChange.nextStatus);
+  const canAddToCalendar = !isTerminalAgendaStatus(pendingStatusChange.nextStatus);
+  const needsDeadline = canAddToCalendar && addToCalendar;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
@@ -62,6 +67,25 @@ export const StatusChangeDialog: React.FC<Props> = ({
             className="w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/30"
           />
         </div>
+
+        {canAddToCalendar && (
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-slate-950/40 p-3 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              checked={addToCalendar}
+              onChange={(event) => onAddToCalendarChange(event.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-white/20 bg-slate-950 text-cyan-400 focus:ring-cyan-300"
+            />
+            <span>
+              <span className="block font-medium text-slate-200">
+                Adicionar prazo ao calendário
+              </span>
+              <span className="mt-1 block text-xs text-slate-400">
+                Desmarque para atualizar somente o status do projeto.
+              </span>
+            </span>
+          </label>
+        )}
 
         {needsDeadline && (
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -7,10 +7,12 @@ afterEach(cleanup);
 const props = (status: KanbanStatus) => ({
   pendingStatusChange: { projectId: 'p1', nextStatus: status },
   statusComment: 'Motivo',
+  addToCalendar: true,
   statusStartDate: '',
   statusDurationDays: 0,
   updatingStatus: false,
   onCommentChange: vi.fn(),
+  onAddToCalendarChange: vi.fn(),
   onStartDateChange: vi.fn(),
   onDurationDaysChange: vi.fn(),
   onConfirm: vi.fn(),
@@ -21,6 +23,7 @@ describe('prazos ao mudar status', () => {
     'não pede prazo para %s',
     (status) => {
       render(<StatusChangeDialog {...props(status)} />);
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
       expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
     },
@@ -34,5 +37,16 @@ describe('prazos ao mudar status', () => {
     render(<StatusChangeDialog {...props('projeto_aprovado')} />);
     expect(screen.getByRole('spinbutton')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  });
+
+  it('permite atualizar um status ativo sem enviar prazo ao calendário', () => {
+    render(<StatusChangeDialog {...props('projeto_aprovado')} addToCalendar={false} />);
+
+    expect(
+      screen.getByRole('checkbox', { name: /adicionar prazo ao calendário/i }),
+    ).not.toBeChecked();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Data inicial do status')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   });
 });

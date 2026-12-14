@@ -70,6 +70,7 @@ export const useProjetosKanban = () => {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [pendingStatusChange, setPendingStatusChange] = useState<PendingStatusChange | null>(null);
   const [statusComment, setStatusComment] = useState('');
+  const [addToCalendar, setAddToCalendar] = useState(true);
   const [statusStartDate, setStatusStartDate] = useState(new Date().toISOString().slice(0, 10));
   const [statusDurationDays, setStatusDurationDays] = useState(5);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -241,7 +242,12 @@ export const useProjetosKanban = () => {
     return { total, valor, abertas, aprovados };
   }, [filteredProjetos, transacoes]);
 
-  const updateProjetoStatus = async (id: string, nextStatus: KanbanStatus, comment: string) => {
+  const updateProjetoStatus = async (
+    id: string,
+    nextStatus: KanbanStatus,
+    comment: string,
+    shouldAddToCalendar: boolean,
+  ) => {
     const previous = projetos;
     if (!projetos.find((item) => item.id === id)) return;
 
@@ -253,7 +259,7 @@ export const useProjetosKanban = () => {
       setUpdatingStatus(true);
       await projectsService.updateStatus(id, nextStatus, comment.trim() || undefined);
       const project = projetos.find((item) => item.id === id);
-      if (project) {
+      if (project && shouldAddToCalendar) {
         try {
           await calendarioService.saveStatusDeadline(
             id,
@@ -286,6 +292,7 @@ export const useProjetosKanban = () => {
 
     setError(null);
     setStatusComment('');
+    setAddToCalendar(true);
     setStatusStartDate(new Date().toISOString().slice(0, 10));
     setStatusDurationDays(5);
     setPendingStatusChange({ projectId, nextStatus });
@@ -297,9 +304,11 @@ export const useProjetosKanban = () => {
       pendingStatusChange.projectId,
       pendingStatusChange.nextStatus,
       statusComment,
+      addToCalendar,
     );
     setPendingStatusChange(null);
     setStatusComment('');
+    setAddToCalendar(true);
     setStatusStartDate(new Date().toISOString().slice(0, 10));
     setStatusDurationDays(5);
   };
@@ -307,6 +316,7 @@ export const useProjetosKanban = () => {
   const cancelStatusChange = () => {
     setPendingStatusChange(null);
     setStatusComment('');
+    setAddToCalendar(true);
   };
 
   const handleDrop = (columnId: KanbanStatus, event: React.DragEvent<HTMLDivElement>) => {
@@ -341,6 +351,7 @@ export const useProjetosKanban = () => {
     draggedId,
     pendingStatusChange,
     statusComment,
+    addToCalendar,
     statusStartDate,
     statusDurationDays,
     updatingStatus,
@@ -351,6 +362,7 @@ export const useProjetosKanban = () => {
     setStatusFilter,
     setUserFilter,
     setStatusComment,
+    setAddToCalendar,
     setStatusStartDate,
     setStatusDurationDays,
     setDraggedId,
