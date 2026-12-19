@@ -6,6 +6,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import type { ApprovalRequest } from '@/features/aprovacoes/services/approvalsService';
 import { projectsService } from '@/features/projects/services/projectsService';
 import { servicosService } from '@/features/servicos/services/servicosService';
+import { toProjectApprovalRequest } from '@/features/aprovacoes/domain/projectApproval';
 import { getSessionUser, isAdminSessionUser } from '@/shared/session/sessionUser';
 import type { Projeto, Servico } from '@/types';
 
@@ -67,19 +68,8 @@ export const AprovacoesPage: React.FC = () => {
       ]);
 
       const projectRequests: ApprovalRequest[] = (projetos as Projeto[])
-        .filter((projeto) => projeto.status === 'aguardando_aprovacao')
-        .map((projeto) => ({
-          id: `projeto-${projeto.id}`,
-          entityType: 'projeto',
-          entityId: projeto.id,
-          entityLabel: projeto.protocolo,
-          clientName: projeto.cliente.nome,
-          createdAt: projeto.dataCriacao,
-          createdByUserId: 'backend',
-          createdByName: 'API',
-          createdByRole: 'backend',
-          status: 'pendente',
-        }));
+        .map(toProjectApprovalRequest)
+        .filter((request): request is ApprovalRequest => request !== null);
 
       const serviceRequests: ApprovalRequest[] = (servicos as Servico[])
         .filter(
@@ -113,14 +103,16 @@ export const AprovacoesPage: React.FC = () => {
 
       const nextSnapshots: Record<string, EntitySnapshot> = {};
       projectRequests.forEach((request) => {
+        const project = (projetos as Projeto[]).find((item) => item.id === request.entityId);
         nextSnapshots[request.id] = {
-          status: 'aguardando_aprovacao',
+          status: project?.status,
           destinationPath: `/projetos/${request.entityId}`,
         };
       });
       serviceRequests.forEach((request) => {
+        const service = (servicos as Servico[]).find((item) => item.id === request.entityId);
         nextSnapshots[request.id] = {
-          status: 'aguardando_aprovacao',
+          status: service?.status,
           destinationPath: `/servicos/${request.entityId}`,
         };
       });

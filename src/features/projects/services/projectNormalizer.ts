@@ -2,6 +2,7 @@ import type { PadraoEntradaItem, Projeto, PaginatedResponse, StatusProjeto } fro
 import { asArray, asBooleanString, asNumber, asString, isRecord } from '@/core/utils/normalize';
 
 export const projectStatusFlow: Array<{ status: StatusProjeto; etapa: string }> = [
+  { status: 'aguardando_aprovacao', etapa: 'Aguardando Aprovação' },
   { status: 'em_analise_documentacao', etapa: 'Em Análise da Documentação' },
   { status: 'elaboracao_documentacao_tecnica', etapa: 'Elaboração da Documentação Técnica' },
   { status: 'aguardando_assinatura_cliente', etapa: 'Aguardando Assinatura do Cliente' },
